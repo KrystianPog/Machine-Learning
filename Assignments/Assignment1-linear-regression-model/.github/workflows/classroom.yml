@@ -30,10 +30,19 @@ jobs:
         setup-command: pip install pytest numpy scikit-learn
         command: pytest tests/test_problem_1.py
         timeout: 10
+    - name: Test Problem 2
+      id: test-problem-2
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: Test Problem 2
+        setup-command: pip install pytest numpy scikit-learn
+        command: pytest tests/test_problem_1.py
+        timeout: 10
     - name: Autograding Reporter
       uses: classroom-resources/autograding-grading-reporter@v1
       env:
         PRE-COMMIT_RESULTS: "${{steps.pre-commit.outputs.result}}"
         TEST-PROBLEM-1_RESULTS: "${{steps.test-problem-1.outputs.result}}"
+        TEST-PROBLEM-2_RESULTS: "${{steps.test-problem-2.outputs.result}}"
       with:
-        runners: pre-commit,test-problem-1
+        runners: pre-commit,test-problem-1,test-problem-2
