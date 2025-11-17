@@ -1,4 +1,4 @@
-name: wust-ml-lab-1
+name: wust-ml-lab-2
 channels:
   - defaults
   - conda-forge
