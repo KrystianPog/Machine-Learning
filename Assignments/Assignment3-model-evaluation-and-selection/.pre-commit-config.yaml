@@ -1,0 +1,22 @@
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-yaml
+      - id: end-of-file-fixer
+        exclude: ^(tests/|notebooks/)  # Don't enforce in tests/notebooks
+      - id: trailing-whitespace
+        exclude: ^(tests/|notebooks/)  # Don't enforce in tests/notebooks
+      - id: check-added-large-files
+
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    # Ruff version.
+    rev: v0.14.2
+    hooks:
+      # Run the linter.
+      - id: ruff-check
+        args: [ --fix ]
+        exclude: ^(tests/|notebooks/)  # Don't lint tests or notebooks
+      # Run the formatter.
+      - id: ruff-format
+        exclude: ^(tests/|notebooks/)  # Don't format tests or notebooks
