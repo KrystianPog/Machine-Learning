@@ -294,7 +294,7 @@ def test_feature_scaling_improves_convergence():
     
     # Without scaling - needs tiny learning rate
     model_unscaled = LinearRegressionGD(
-        learning_rate=0.00001, 
+        learning_rate=0.000001, 
         num_iterations=5000, 
         verbose=False
     )

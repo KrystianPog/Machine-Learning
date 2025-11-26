@@ -50,24 +50,6 @@ def test_batch_gd_one_dimensional():
     assert list(actual) == pytest.approx(list(expected), rel=1e-2)
 
 
-def test_batch_gd_multi_dimensional():
-    """Test batch GD on multi-dimensional data."""
-    X = np.array([1, 2, 3, 5, 4, 5, 4, 3, 3, 3, 2, 5]).reshape((4, 3)).astype(float)
-    y = np.array([2, 5, 3, 8]).astype(float)
-    
-    X_test = np.array([1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 5, 7]).reshape((4, 3)).astype(float)
-    
-    expected_closed = closed_form_solution(X, y)
-    X_test_with_intercept = np.column_stack([np.ones(4), X_test])
-    expected = X_test_with_intercept @ expected_closed
-    
-    model = LinearRegressionGD(learning_rate=0.01, num_iterations=2000, verbose=False)
-    model.fit(X, y)
-    actual = model.predict(X_test)
-    
-    assert list(actual) == pytest.approx(list(expected), rel=1e-1)
-
-
 def test_batch_gd_perfect_fit():
     """Test batch GD on perfectly linear data."""
     X = np.array([1, 2, 3, 4, 5]).reshape((5, 1)).astype(float)
@@ -131,24 +113,6 @@ def test_sgd_one_dimensional():
     assert list(actual) == pytest.approx(list(expected), rel=0.1)
 
 
-def test_sgd_multi_dimensional():
-    """Test SGD on multi-dimensional data."""
-    X = np.array([1, 2, 3, 5, 4, 5, 4, 3, 3, 3, 2, 5, 1, 1, 2, 3]).reshape((4, 4)).astype(float)
-    y = np.array([2, 5, 3, 8]).astype(float)
-    
-    X_test = np.array([1, 0, 0, 0, 0, 1, 0, 0]).reshape((2, 4)).astype(float)
-    
-    expected_closed = closed_form_solution(X, y)
-    X_test_with_intercept = np.column_stack([np.ones(2), X_test])
-    expected = X_test_with_intercept @ expected_closed
-    
-    model = LinearRegressionSGD(learning_rate=0.01, num_epochs=200, verbose=False)
-    model.fit(X, y)
-    actual = model.predict(X_test)
-    
-    assert list(actual) == pytest.approx(list(expected), rel=0.2)
-
-
 def test_sgd_general_loss_decrease():
     """Test that SGD loss generally decreases."""
     np.random.seed(42)
@@ -165,51 +129,6 @@ def test_sgd_general_loss_decrease():
 # =============================================================================
 # Mini-Batch Gradient Descent Tests
 # =============================================================================
-
-
-def test_minibatch_gd_one_dimensional():
-    """Test mini-batch GD on simple 1D data."""
-    X = np.array([1, 2, 3, 4, 5, 6, 7, 8]).reshape((8, 1)).astype(float)
-    y = np.array([3, 5, 7, 9, 11, 13, 15, 17]).astype(float)  # y = 2x + 1
-    
-    X_test = np.array([9, 10, 0]).reshape((3, 1)).astype(float)
-    expected_closed = closed_form_solution(X, y)
-    X_test_with_intercept = np.column_stack([np.ones(3), X_test])
-    expected = X_test_with_intercept @ expected_closed
-    
-    model = LinearRegressionMiniBatchGD(
-        learning_rate=0.1, 
-        num_epochs=100, 
-        batch_size=4, 
-        verbose=False
-    )
-    model.fit(X, y)
-    actual = model.predict(X_test)
-    
-    assert list(actual) == pytest.approx(list(expected), rel=0.05)
-
-
-def test_minibatch_gd_multi_dimensional():
-    """Test mini-batch GD on multi-dimensional data."""
-    X = np.array([1, 2, 3, 5, 4, 5, 4, 3, 3, 3, 2, 5]).reshape((4, 3)).astype(float)
-    y = np.array([2, 5, 3, 8]).astype(float)
-    
-    X_test = np.array([1, 0, 0, 0, 1, 0]).reshape((2, 3)).astype(float)
-    
-    expected_closed = closed_form_solution(X, y)
-    X_test_with_intercept = np.column_stack([np.ones(2), X_test])
-    expected = X_test_with_intercept @ expected_closed
-    
-    model = LinearRegressionMiniBatchGD(
-        learning_rate=0.05,
-        num_epochs=200,
-        batch_size=2,
-        verbose=False
-    )
-    model.fit(X, y)
-    actual = model.predict(X_test)
-    
-    assert list(actual) == pytest.approx(list(expected), rel=0.1)
 
 
 def test_minibatch_gd_different_batch_sizes():

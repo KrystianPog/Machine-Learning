@@ -49,7 +49,7 @@ def test_ridge_gd_multi_dimensional():
     expected = Ridge(alpha=alpha).fit(X, y).predict(X_test)
     
     # Our implementation
-    model = RidgeRegressionGD(alpha=alpha, learning_rate=0.1, num_iterations=2000, verbose=False)
+    model = RidgeRegressionGD(alpha=alpha, learning_rate=0.01, num_iterations=5000, verbose=False)
     actual = model.fit(X, y).predict(X_test)
     
     assert list(actual) == pytest.approx(list(expected), rel=0.05)
