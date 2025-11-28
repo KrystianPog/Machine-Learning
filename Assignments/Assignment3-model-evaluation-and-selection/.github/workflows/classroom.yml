@@ -1,0 +1,50 @@
+name: Autograding Tests
+'on':
+- push
+- repository_dispatch
+permissions:
+  checks: write
+  actions: read
+  contents: read
+jobs:
+  run-autograding-tests:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-classroom[bot]'
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    - name: Test Cross Validator
+      id: test-cross-validator
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: Test Cross Validator
+        setup-command: pip install pytest numpy scikit-learn
+        command: pytest tests/test_cross_validator.py
+        timeout: 10
+        max-score: 10
+    - name: Test Grid Search
+      id: test-grid-search
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: Test Grid Search
+        setup-command: pip install pytest numpy scikit-learn
+        command: pytest tests/test_grid_search.py
+        timeout: 10
+        max-score: 10
+    - name: Pre-commit
+      id: pre-commit
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: Pre-commit
+        setup-command: pip install pre-commit
+        command: pre-commit run --all-files
+        timeout: 10
+        max-score: 5
+    - name: Autograding Reporter
+      uses: classroom-resources/autograding-grading-reporter@v1
+      env:
+        TEST-CROSS-VALIDATOR_RESULTS: "${{steps.test-cross-validator.outputs.result}}"
+        TEST-GRID-SEARCH_RESULTS: "${{steps.test-grid-search.outputs.result}}"
+        PRE-COMMIT_RESULTS: "${{steps.pre-commit.outputs.result}}"
+      with:
+        runners: test-cross-validator,test-grid-search,pre-commit
