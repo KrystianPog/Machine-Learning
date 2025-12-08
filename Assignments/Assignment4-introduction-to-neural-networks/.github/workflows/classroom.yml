@@ -1,0 +1,70 @@
+name: Autograding Tests
+'on':
+- push
+- repository_dispatch
+permissions:
+  checks: write
+  actions: read
+  contents: read
+jobs:
+  run-autograding-tests:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-classroom[bot]'
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    - name: Test McCulloch Pitts
+      id: test-mcculloch-pitts
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: Test McCulloch Pitts
+        setup-command: pip install pytest numpy scikit-learn
+        command: pytest tests/test_mcculloch_pitts.py
+        timeout: 10
+        max-score: 10
+    - name: Test MLP simple
+      id: test-mlp-simple
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: Test MLP simple
+        setup-command: pip install pytest numpy scikit-learn
+        command: pytest tests/test_mlp_simple.py
+        timeout: 10
+        max-score: 10
+    - name: Test Perceptron
+      id: test-perceptron
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: Test Perceptron
+        setup-command: pip install pytest numpy scikit-learn
+        command: pytest tests/test_perceptron.py
+        timeout: 10
+        max-score: 10
+    - name: Test Two Layer XOR
+      id: test-two-layer-xor
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: Test Two Layer XOR
+        setup-command: pip install pytest numpy scikit-learn
+        command: pytest tests/test_two_layer_xor.py
+        timeout: 10
+        max-score: 10
+    - name: Pre-commit
+      id: pre-commit
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: Pre-commit
+        setup-command: pip install pre-commit
+        command: pre-commit run --all-files
+        timeout: 10
+        max-score: 5
+    - name: Autograding Reporter
+      uses: classroom-resources/autograding-grading-reporter@v1
+      env:
+        TEST-MCCULLOCH-PITTS_RESULTS: "${{steps.test-mcculloch-pitts.outputs.result}}"
+        TEST-MLP-SIMPLE_RESULTS: "${{steps.test-mlp-simple.outputs.result}}"
+        TEST-PERCEPTRON_RESULTS: "${{steps.test-perceptron.outputs.result}}"
+        TEST-TWO-LAYER-XOR_RESULTS: "${{steps.test-two-layer-xor.outputs.result}}"
+        PRE-COMMIT_RESULTS: "${{steps.pre-commit.outputs.result}}"
+      with:
+        runners: test-mcculloch-pitts,test-mlp-simple,test-perceptron,test-two-layer-xor,pre-commit
