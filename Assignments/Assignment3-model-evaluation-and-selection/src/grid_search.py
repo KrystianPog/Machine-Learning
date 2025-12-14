@@ -65,13 +65,12 @@ class GridSearchCV:
             if self.best_score_ is None:
                 self.best_params_ = params
                 self.best_score_ = score
-                self.best_model_ = model
 
             elif self.best_score_ < score:
                 self.best_params_ = params
                 self.best_score_ = score
-                self.best_model_ = model
 
+        self.best_model_ = self.model.set_params(**self.best_params_)
         self.best_model_.fit(X, y)
 
         return self
