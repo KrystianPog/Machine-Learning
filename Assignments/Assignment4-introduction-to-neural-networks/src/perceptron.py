@@ -70,7 +70,11 @@ class Perceptron:
         random_state : int or None, default=None
             Random seed for reproducibility.
         """
-        pass
+        self.n_inputs = n_inputs
+        self.learning_rate = learning_rate
+        self.random_state = random_state
+
+        self._initialize_weights()
 
     def _initialize_weights(self) -> None:
         """Initialize weights and bias to small random values.
@@ -85,7 +89,10 @@ class Perceptron:
         - Initialize weights with rng.normal(loc=0.0, scale=0.01, size=self.n_inputs)
         - Initialize bias to 0.0
         """
-        pass
+        rng = np.random.RandomState(seed=self.random_state)
+
+        self.weights = rng.normal(loc=0.0, scale=0.01, size=self.n_inputs)
+        self.bias = 0.0
 
     def activation(self, z: float | NDArray[np.float64]) -> int | NDArray[np.int64]:
         """Step activation function.
@@ -110,13 +117,8 @@ class Perceptron:
         1
         >>> p.activation(-1.0)
         0
-
-        Notes
-        -----
-        Implementation tips:
-        - Use np.where(z >= 0, 1, 0) for vectorized operation
         """
-        pass
+        return np.where(z >= 0, 1, 0)
 
     def forward(self, X: NDArray[np.float64]) -> NDArray[np.int64]:
         """Compute perceptron output.
@@ -149,7 +151,9 @@ class Perceptron:
         - Compute net input: z = np.dot(X, self.weights) + self.bias
         - Apply activation function to z
         """
-        pass
+        z = np.dot(X, self.weights) + self.bias
+
+        return self.activation(z)
 
     def fit(self, X: NDArray[np.float64], y: NDArray[np.int64], n_epochs: int = 100) -> "Perceptron":
         """Train the perceptron using the perceptron learning algorithm.
@@ -189,7 +193,22 @@ class Perceptron:
         - Append error count to self.errors_
         - Break if errors == 0 (converged)
         """
-        pass
+        self.errors_ = []
+
+        for _ in range(n_epochs):
+            y_pred = self.forward(X)
+
+            error = y - y_pred
+            self.errors_.append(np.count_nonzero(error))
+
+            if self.errors_[-1] != 0:
+                self.weights += self.learning_rate * np.dot(error, X)
+                self.bias += self.learning_rate * np.sum(error)
+
+            else:
+                break
+
+        return self
 
     def predict(self, X: NDArray[np.float64]) -> NDArray[np.int64]:
         """Make predictions on new data.
@@ -218,7 +237,7 @@ class Perceptron:
         Implementation tips:
         - Simply call and return self.forward(X)
         """
-        pass
+        return self.forward(X)
 
     def score(self, X: NDArray[np.float64], y: NDArray[np.int64]) -> float:
         """Compute classification accuracy.
@@ -250,4 +269,6 @@ class Perceptron:
         - Get predictions using self.predict(X)
         - Return np.mean(predictions == y)
         """
-        pass
+        predictions = self.predict(X)
+
+        return np.mean(predictions == y)
