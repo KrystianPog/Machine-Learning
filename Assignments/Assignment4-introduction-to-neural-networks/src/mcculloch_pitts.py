@@ -4,11 +4,11 @@ This module implements the McCulloch-Pitts neuron model (1943),
 the first mathematical model of an artificial neuron.
 """
 
+from itertools import product
 from typing import Any
 
 import numpy as np
 from numpy.typing import NDArray
-from itertools import product
 
 
 class McCullochPittsNeuron:
