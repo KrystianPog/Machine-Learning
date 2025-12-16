@@ -8,6 +8,7 @@ from typing import Any
 
 import numpy as np
 from numpy.typing import NDArray
+from itertools import product
 
 
 class McCullochPittsNeuron:
@@ -62,7 +63,8 @@ class McCullochPittsNeuron:
         threshold : float
             Firing threshold (theta).
         """
-        pass
+        self.n_inputs = n_inputs
+        self.threshold = threshold
 
     def heaviside(self, z: float | NDArray[np.float64]) -> int | NDArray[np.int64]:
         """Heaviside step function.
@@ -90,7 +92,7 @@ class McCullochPittsNeuron:
         >>> neuron.heaviside(np.array([-1, 0, 1]))
         array([0, 1, 1])
         """
-        pass
+        return np.where(z >= 0, 1, 0)
 
     def forward(self, x: NDArray[np.int64]) -> int | NDArray[np.int64]:
         """Compute the neuron output.
@@ -119,15 +121,13 @@ class McCullochPittsNeuron:
         1
         >>> neuron.forward(np.array([[0, 0], [1, 1]]))
         array([0, 1])
-
-        Notes
-        -----
-        Implementation tips:
-        - Use np.asarray() to convert input to array
-        - Use np.sum() with axis=-1 to sum inputs
-        - Apply threshold and call heaviside()
         """
-        pass
+        x = np.asanyarray(x, dtype=np.int64)
+
+        sum_x = np.sum(x, axis=-1)
+        y = self.heaviside(sum_x - self.threshold)
+
+        return y
 
     def truth_table(self) -> dict[str, list[Any]]:
         """Generate the complete truth table for 2-input neuron.
@@ -150,12 +150,13 @@ class McCullochPittsNeuron:
         [(0, 0), (0, 1), (1, 0), (1, 1)]
         >>> truth_table['outputs']
         [0, 0, 0, 1]
-
-        Notes
-        -----
-        Implementation tips:
-        - Use itertools.product([0, 1], repeat=n_inputs) to generate all combinations
-        - For each input combination, call forward() to get output
-        - Convert numpy types to Python int for consistency
         """
-        pass
+        truth_table = {"inputs": [], "outputs": []}
+
+        combinations = product([0, 1], repeat=self.n_inputs)
+
+        for combination in combinations:
+            truth_table["inputs"].append(combination)
+            truth_table["outputs"].append(int(self.forward(combination)))
+
+        return truth_table
