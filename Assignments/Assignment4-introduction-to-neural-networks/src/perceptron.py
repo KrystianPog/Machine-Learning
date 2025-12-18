@@ -81,13 +81,6 @@ class Perceptron:
 
         Weights are initialized from a normal distribution with small values
         to break symmetry. The bias is initialized to zero.
-
-        Notes
-        -----
-        Implementation tips:
-        - Use np.random.RandomState(self.random_state) for reproducible random numbers
-        - Initialize weights with rng.normal(loc=0.0, scale=0.01, size=self.n_inputs)
-        - Initialize bias to 0.0
         """
         rng = np.random.RandomState(seed=self.random_state)
 
@@ -144,12 +137,6 @@ class Perceptron:
         >>> X = np.array([[0, 0], [1, 1]])
         >>> p.forward(X).shape
         (2,)
-
-        Notes
-        -----
-        Implementation tips:
-        - Compute net input: z = np.dot(X, self.weights) + self.bias
-        - Apply activation function to z
         """
         z = np.dot(X, self.weights) + self.bias
 
@@ -179,19 +166,6 @@ class Perceptron:
         -------
         self : Perceptron
             Fitted perceptron.
-
-        Notes
-        -----
-        Stores training history in self.errors_ (errors per epoch).
-        Training stops early if no errors occur in an epoch.
-
-        Implementation tips:
-        - Initialize self.errors_ = []
-        - For each epoch, count misclassifications
-        - For each sample: compute error = y_true - y_pred
-        - If error != 0: update weights and bias
-        - Append error count to self.errors_
-        - Break if errors == 0 (converged)
         """
         self.errors_ = []
 
@@ -236,11 +210,6 @@ class Perceptron:
         >>> p.fit(X_train, y_train)
         >>> p.predict(np.array([[0, 1]]))
         array([0])
-
-        Notes
-        -----
-        Implementation tips:
-        - Simply call and return self.forward(X)
         """
         return self.forward(X)
 
@@ -267,12 +236,6 @@ class Perceptron:
         >>> p.fit(X, y)
         >>> p.score(X, y)
         1.0
-
-        Notes
-        -----
-        Implementation tips:
-        - Get predictions using self.predict(X)
-        - Return np.mean(predictions == y)
         """
         predictions = self.predict(X)
 

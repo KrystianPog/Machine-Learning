@@ -53,40 +53,11 @@ class TwoLayerXOR:
     """
 
     def __init__(self) -> None:
-        """Initialize a 2-layer network for XOR.
-
-        Architecture:
-        - Input: 2 neurons (x1, x2)
-        - Hidden: 2 neurons (h1, h2)
-        - Output: 1 neuron (y)
-
-        You must set the weights manually to solve XOR.
-
-        One possible solution:
-        - h1 = H(x1 + x2 - 1.5)  computes AND
-        - h2 = H(x1 + x2 - 0.5)  computes OR
-        - y = H(-h1 + h2 - 0.5)  computes XOR
-
-        Notes
-        -----
-        Implementation tips:
-        - W1: shape (2, 2), each column represents weights for one hidden neuron
-        - b1: shape (2,), biases for hidden neurons
-        - W2: shape (2, 1), weights from hidden to output
-        - b2: shape (1,), output bias
-        - Refer to PROBLEM_DESCRIPTION.md lines 750-763 for one solution
-        """
-        # Hidden layer weights: shape (2, 2) - [input_dim, hidden_dim]
-        self.W1 = None  # TODO: Set appropriate weights
-
-        # Hidden layer biases: shape (2,)
-        self.b1 = None  # TODO: Set appropriate biases
-
-        # Output layer weights: shape (2, 1) - [hidden_dim, output_dim]
-        self.W2 = None  # TODO: Set appropriate weights
-
-        # Output layer bias: shape (1,)
-        self.b2 = None  # TODO: Set appropriate bias
+        """Initialize a 2-layer network for XOR."""
+        self.W1 = np.array([[1, 1], [1, 1]])
+        self.b1 = np.array([-1.5, -0.5])
+        self.W2 = np.array([[-1], [1]])
+        self.b2 = np.array([-0.5])
 
     def heaviside(self, z: float | NDArray[np.float64]) -> int | NDArray[np.int64]:
         """Step activation function.
@@ -108,13 +79,8 @@ class TwoLayerXOR:
         1
         >>> network.heaviside(np.array([-1, 0, 1]))
         array([0, 1, 1])
-
-        Notes
-        -----
-        Implementation tips:
-        - Use np.where(z >= 0, 1, 0)
         """
-        pass
+        return np.where(z >= 0, 1, 0)
 
     def forward(self, X: NDArray[np.float64]) -> tuple[NDArray[np.int64], NDArray[np.int64]]:
         """Forward pass through the network.
@@ -148,17 +114,15 @@ class TwoLayerXOR:
         array([1])
         >>> h
         array([[0, 1]])
-
-        Notes
-        -----
-        Implementation tips:
-        - Compute hidden layer: z1 = np.dot(X, self.W1) + self.b1
-        - Apply activation: h = self.heaviside(z1)
-        - Compute output: z2 = np.dot(h, self.W2) + self.b2
-        - Apply activation: y = self.heaviside(z2)
-        - Flatten y to 1D: y = y.flatten()
         """
-        pass
+        z1 = np.dot(X, self.W1) + self.b1
+        h = self.heaviside(z1)
+
+        z2 = np.dot(h, self.W2) + self.b2
+        y = self.heaviside(z2)
+        y = y.flatten()
+
+        return y, h
 
     def predict(self, X: NDArray[np.float64]) -> NDArray[np.int64]:
         """Make predictions (wrapper around forward).
@@ -178,13 +142,10 @@ class TwoLayerXOR:
         >>> network = TwoLayerXOR()
         >>> network.predict(np.array([[0, 0], [1, 1]]))
         array([0, 0])
-
-        Notes
-        -----
-        Implementation tips:
-        - Call self.forward(X) and return only y (not h)
         """
-        pass
+        y, h = self.forward(X)
+
+        return y
 
     def verify_xor(self) -> bool:
         """Verify the network correctly computes XOR.
@@ -202,13 +163,10 @@ class TwoLayerXOR:
         >>> network = TwoLayerXOR()
         >>> network.verify_xor()
         True
-
-        Notes
-        -----
-        Implementation tips:
-        - Create XOR test data: X = np.array([[0,0], [0,1], [1,0], [1,1]])
-        - Expected outputs: y_true = np.array([0, 1, 1, 0])
-        - Get predictions: y_pred = self.predict(X)
-        - Return np.array_equal(y_pred, y_true)
         """
-        pass
+        X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
+        y_true = np.array([0, 1, 1, 0])
+
+        y_pred = self.predict(X)
+
+        return np.array_equal(y_pred, y_true)
