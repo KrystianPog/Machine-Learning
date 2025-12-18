@@ -196,16 +196,21 @@ class Perceptron:
         self.errors_ = []
 
         for _ in range(n_epochs):
-            y_pred = self.forward(X)
+            nr_of_errors = 0
 
-            error = y - y_pred
-            self.errors_.append(np.count_nonzero(error))
+            for x, target in zip(X, y, strict=False):
+                prediction = self.forward(x)
+                error = target - prediction
 
-            if self.errors_[-1] != 0:
-                self.weights += self.learning_rate * np.dot(error, X)
-                self.bias += self.learning_rate * np.sum(error)
+                if error != 0:
+                    self.weights += self.learning_rate * error * x
+                    self.bias += self.learning_rate * error
 
-            else:
+                    nr_of_errors += 1
+
+            self.errors_.append(nr_of_errors)
+
+            if nr_of_errors == 0:
                 break
 
         return self
