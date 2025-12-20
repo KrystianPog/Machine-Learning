@@ -106,14 +106,6 @@ class SimpleMLP:
 
         Uses Xavier initialization for weights to help with training.
         Biases are initialized to zeros.
-
-        Notes
-        -----
-        Implementation tips:
-        - Use np.random.RandomState(self.random_state)
-        - Xavier init for W1: rng.randn(...) * np.sqrt(1.0 / self.n_input)
-        - Xavier init for W2: rng.randn(...) * np.sqrt(1.0 / self.n_hidden)
-        - Initialize biases to zeros: np.zeros(...)
         """
         rng = np.random.RandomState(self.random_state)
 
@@ -146,12 +138,6 @@ class SimpleMLP:
         0.5
         >>> mlp.sigmoid(np.array([0, 1, -1]))
         array([0.5, 0.73105858, 0.26894142])
-
-        Notes
-        -----
-        Implementation tips:
-        - Clip z to prevent overflow: z = np.clip(z, -500, 500)
-        - Return 1.0 / (1.0 + np.exp(-z))
         """
         z = np.clip(z, -500, 500)
 
@@ -179,11 +165,6 @@ class SimpleMLP:
         >>> a = np.array([0.5, 0.8, 0.2])
         >>> mlp.sigmoid_derivative(a)
         array([0.25, 0.16, 0.16])
-
-        Notes
-        -----
-        Implementation tips:
-        - Return a * (1.0 - a)
         """
         return a * (1.0 - a)
 
@@ -208,26 +189,10 @@ class SimpleMLP:
         -------
         output : array-like, shape (n_samples, n_output)
             Network predictions.
-
-        Notes
-        -----
-        IMPORTANT: Store intermediate values as instance attributes:
-        - self.z1: hidden layer pre-activation
-        - self.a1: hidden layer activation
-        - self.z2: output layer pre-activation
-        - self.a2: output layer activation (also the return value)
-
-        These are needed for backpropagation!
-
-        Implementation tips:
-        - self.z1 = np.dot(X, self.W1) + self.b1
-        - self.a1 = self.sigmoid(self.z1)
-        - self.z2 = np.dot(self.a1, self.W2) + self.b2
-        - self.a2 = self.sigmoid(self.z2)
-        - return self.a2
         """
         self.z1 = X @ self.W1 + self.b1
         self.a1 = self.sigmoid(self.z1)
+
         self.z2 = self.a1 @ self.W2 + self.b2
         self.a2 = self.sigmoid(self.z2)
 
@@ -271,19 +236,9 @@ class SimpleMLP:
         >>> gradients = mlp.backward(X, y)
         >>> 'dW1' in gradients
         True
-
-        Notes
-        -----
-        Implementation tips:
-        - m = X.shape[0]  # number of samples
-        - delta2 = self.a2 - y
-        - dW2 = (1.0 / m) * np.dot(self.a1.T, delta2)
-        - db2 = (1.0 / m) * np.sum(delta2, axis=0)
-        - delta1 = np.dot(delta2, self.W2.T) * self.sigmoid_derivative(self.a1)
-        - dW1 = (1.0 / m) * np.dot(X.T, delta1)
-        - db1 = (1.0 / m) * np.sum(delta1, axis=0)
         """
         m = X.shape[0]
+
         delta2 = self.a2 - y  # Output layer error
         dW2 = (1 / m) * self.a1.T @ delta2
         db2 = (1 / m) * np.sum(delta2, axis=0)
@@ -326,24 +281,6 @@ class SimpleMLP:
         -------
         self : SimpleMLP
             Fitted MLP.
-
-        Notes
-        -----
-        Stores loss history in self.loss_history_.
-
-        Implementation tips:
-        - Initialize self.loss_history_ = []
-        - For each epoch:
-          1. predictions = self.forward(X)
-          2. loss = self.compute_loss(y, predictions)
-          3. self.loss_history_.append(loss)
-          4. gradients = self.backward(X, y)
-          5. Update weights:
-             - self.W1 -= self.learning_rate * gradients['dW1']
-             - self.b1 -= self.learning_rate * gradients['db1']
-             - self.W2 -= self.learning_rate * gradients['dW2']
-             - self.b2 -= self.learning_rate * gradients['db2']
-          6. if verbose and (epoch % 100 == 0): print loss
         """
         self.loss_history_ = []
 
@@ -389,11 +326,6 @@ class SimpleMLP:
         >>> predictions = mlp.predict(np.array([[0, 1]]))
         >>> predictions.shape
         (1, 1)
-
-        Notes
-        -----
-        Implementation tips:
-        - Simply return self.forward(X)
         """
         return self.forward(X)
 
@@ -414,17 +346,6 @@ class SimpleMLP:
         -------
         float
             Binary cross-entropy loss value.
-
-        Notes
-        -----
-        IMPORTANT: Add small epsilon (1e-15) to prevent log(0).
-
-        Implementation tips:
-        - m = y_true.shape[0]
-        - epsilon = 1e-15
-        - y_pred = np.clip(y_pred, epsilon, 1 - epsilon)
-        - loss = -np.mean(y_true * np.log(y_pred) + (1 - y_true) * np.log(1 - y_pred))
-        - return float(loss)
         """
         epsilon = 1e-15
         y_pred = np.clip(y_pred, epsilon, 1 - epsilon)
