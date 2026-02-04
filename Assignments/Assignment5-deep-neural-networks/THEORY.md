@@ -291,13 +291,13 @@ For more control, subclass `nn.Module`:
 class MyNetwork(nn.Module):
     def __init__(self, hidden_size=256):
         super().__init__()  # Always call parent's __init__
-        
+
         # Define layers
         self.flatten = nn.Flatten()
         self.fc1 = nn.Linear(784, hidden_size)
         self.relu = nn.ReLU()
         self.fc2 = nn.Linear(hidden_size, 10)
-    
+
     def forward(self, x):
         # Define how data flows through the network
         x = self.flatten(x)
@@ -395,20 +395,20 @@ optimizer = optim.RMSprop(model.parameters(), lr=0.001)
 ```python
 def train_one_epoch(model, train_loader, criterion, optimizer):
     model.train()  # Enable training mode (affects dropout, batchnorm)
-    
+
     for images, labels in train_loader:
         # 1. Zero gradients from previous step
         optimizer.zero_grad()
-        
+
         # 2. Forward pass: compute predictions
         outputs = model(images)
-        
+
         # 3. Compute loss
         loss = criterion(outputs, labels)
-        
+
         # 4. Backward pass: compute gradients
         loss.backward()
-        
+
         # 5. Update weights
         optimizer.step()
 ```
@@ -427,14 +427,14 @@ def evaluate(model, test_loader):
     model.eval()  # Disable dropout, use running stats for batchnorm
     correct = 0
     total = 0
-    
+
     with torch.no_grad():  # Don't track gradients (saves memory)
         for images, labels in test_loader:
             outputs = model(images)
             predictions = outputs.argmax(dim=1)
             correct += (predictions == labels).sum().item()
             total += labels.size(0)
-    
+
     accuracy = 100 * correct / total
     return accuracy
 ```
@@ -445,12 +445,12 @@ def evaluate(model, test_loader):
 def train(model, train_loader, test_loader, num_epochs=10, lr=0.001):
     criterion = nn.CrossEntropyLoss()
     optimizer = optim.Adam(model.parameters(), lr=lr)
-    
+
     for epoch in range(num_epochs):
         # Training
         model.train()
         total_loss = 0
-        
+
         for images, labels in train_loader:
             optimizer.zero_grad()
             outputs = model(images)
@@ -458,12 +458,12 @@ def train(model, train_loader, test_loader, num_epochs=10, lr=0.001):
             loss.backward()
             optimizer.step()
             total_loss += loss.item()
-        
+
         avg_loss = total_loss / len(train_loader)
-        
+
         # Evaluation
         accuracy = evaluate(model, test_loader)
-        
+
         print(f"Epoch {epoch+1}/{num_epochs} - Loss: {avg_loss:.4f} - Accuracy: {accuracy:.2f}%")
 ```
 
