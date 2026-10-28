@@ -1,0 +1,48 @@
+name: Autograding Tests
+'on':
+- push
+- repository_dispatch
+permissions:
+  checks: write
+  actions: read
+  contents: read
+jobs:
+  run-autograding-tests:
+    runs-on: ubuntu-latest
+    if: github.actor != 'github-classroom[bot]'
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    - name: Pre-commit
+      id: pre-commit
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: Pre-commit
+        setup-command: pip install pre-commit
+        command: pre-commit run --all-files
+        timeout: 10
+        max-score: 1
+    - name: Test Problem 1
+      id: test-problem-1
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: Test Problem 1
+        setup-command: pip install pytest numpy scikit-learn
+        command: pytest tests/test_problem_1.py
+        timeout: 10
+    - name: Test Problem 2
+      id: test-problem-2
+      uses: classroom-resources/autograding-command-grader@v1
+      with:
+        test-name: Test Problem 2
+        setup-command: pip install pytest numpy scikit-learn
+        command: pytest tests/test_problem_1.py
+        timeout: 10
+    - name: Autograding Reporter
+      uses: classroom-resources/autograding-grading-reporter@v1
+      env:
+        PRE-COMMIT_RESULTS: "${{steps.pre-commit.outputs.result}}"
+        TEST-PROBLEM-1_RESULTS: "${{steps.test-problem-1.outputs.result}}"
+        TEST-PROBLEM-2_RESULTS: "${{steps.test-problem-2.outputs.result}}"
+      with:
+        runners: pre-commit,test-problem-1,test-problem-2
